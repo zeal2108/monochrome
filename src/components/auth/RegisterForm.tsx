@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -21,6 +22,19 @@ export default function RegisterForm() {
   async function onSubmit(data: FormValues) {
     setError(null);
     try {
+      const result = await authClient.signUp.email({
+        name: data.username,
+        email: data.email,
+        password: data.password,
+      });
+
+      if (result.error) {
+        throw new Error(result.error.message || "Registration failed");
+      }
+
+      router.push("/notes");
+
+      /*
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -33,6 +47,7 @@ export default function RegisterForm() {
       }
 
       router.push("/notes");
+      */
     } catch (err: any) {
       setError(err?.message || "An error occurred");
     }

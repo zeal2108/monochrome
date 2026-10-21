@@ -9,11 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.6.25",
     "@hookform/resolvers": "^5.4.0",
+    "better-auth": "^1.6.25",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dexie": "^4.4.6",
+    "dexie-react-hooks": "^4.4.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.17.0",
+    "mongodb": "^7.5.0",
     "mongoose": "^9.6.3",
     "motion": "^12.40.0",
     "next": "16.2.6",

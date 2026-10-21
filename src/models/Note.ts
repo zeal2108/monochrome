@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { string } from "zod";
+
 
 export interface NoteModel {
   title: string;
@@ -18,7 +18,8 @@ const NoteSchema = new Schema<NoteModel>(
     },
     createdBy: {
       type: String,
-      ref: "User",
+      required: true,
+      index: true
     },
   },
   { timestamps: true },

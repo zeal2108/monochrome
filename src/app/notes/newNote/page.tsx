@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,18 +9,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LucideMessageCircleWarning } from "lucide-react";
+import { useCreateLocalNote } from "@/hooks/local-notes/use-local-notes";
+import { authClient } from "@/lib/auth-client";
+// import { createNoteAction } from "@/app/actions/notes";
 
 const noteSchema = z.object({
   title: z
     .string()
+    .trim()
     .min(1, "Title is required")
     .min(3, "Title must be at least 3 characters"),
-  content: z.string().min(1, "Content is required"),
+  content: z.string().trim().min(1, "Content is required"),
 });
 
 type NoteFormData = z.infer<typeof noteSchema>;
 
 export default function NewNotePage() {
+  const { data: session, isPending: isSessionPending } =
+    authClient.useSession();
+  const {
+    createLocalNote,
+    isPending: isCreatingLocalNote,
+    reset: resetCreateLocalNote,
+  } = useCreateLocalNote();
+  const [hasMounted, setHasMounted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -42,26 +54,51 @@ export default function NewNotePage() {
   });
 
   const contentLength = contentValue?.length || 0;
+  const isCheckingSession = !hasMounted || isSessionPending;
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const onSubmit = async (data: NoteFormData) => {
-    setIsSubmitting(true);
+    if (session) {
+      setIsSubmitting(true);
+    }
     setSuccessMessage("");
     setErrorMessage("");
 
     try {
-      const response = await fetch("/api/notes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
+      let message = "Note saved locally in this browser!";
 
-      if (!response.ok) {
-        throw new Error("Failed to create note");
+      if (!session) {
+        resetCreateLocalNote();
+        await createLocalNote(data);
+      } else {
+        const response = await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(data),
+        });
+
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok || !result?.success) {
+          throw new Error(result?.error?.message || "Failed to create note");
+        }
+
+        message = "Note created successfully!";
       }
 
-      setSuccessMessage("Note created successfully!");
+      /* Legacy server action flow:
+      const response = await createNoteAction(data);
+
+      if (!response.success) {
+        throw new Error("Failed to create note");
+      }
+      */
+
+      setSuccessMessage(message);
       reset();
 
       setTimeout(() => {
@@ -72,7 +109,9 @@ export default function NewNotePage() {
         error instanceof Error ? error.message : "An error occurred",
       );
     } finally {
-      setIsSubmitting(false);
+      if (session) {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -195,7 +234,9 @@ export default function NewNotePage() {
           <div className="mt-16 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting || isCreatingLocalNote || isCheckingSession
+              }
               className="
                 w-fit
                 
@@ -205,11 +246,21 @@ export default function NewNotePage() {
                 hover:shadow-primary/20
               "
             >
-              {isSubmitting ? "Creating..." : "Create Note"}
+              {isCheckingSession
+                ? "Checking session..."
+                : isSubmitting || isCreatingLocalNote
+                  ? "Creating..."
+                  : session
+                    ? "Create Note"
+                    : "Save Locally"}
             </Button>
 
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              Local draft disabled
+              {isCheckingSession
+                ? "Determining storage mode"
+                : session
+                  ? "Saved securely to your account"
+                  : "Stored locally in this browser"}
             </span>
           </div>
         </form>

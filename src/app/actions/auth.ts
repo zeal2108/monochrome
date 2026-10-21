@@ -1,6 +1,4 @@
 "use server";
-import { randomBytes, scryptSync } from "crypto";
-import jwt, { Secret } from "jsonwebtoken";
 import { cookies } from "next/headers";
 
 import {
@@ -14,28 +12,11 @@ import {
 } from "@/services/auth/user.queries";
 import { RegisterUserWithEmailInput } from "./types/auth.input";
 import { ReturnedUser } from "./types/auth.output";
-
-const JWT_SECRET: Secret = process.env.JWT_SECRET as Secret;
-
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET is not defined in .env");
-}
-
-function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const derived = scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
-}
-
-function verifyPassword(password: string, stored: string) {
-  try {
-    const [salt, key] = stored.split(":");
-    const derived = scryptSync(password, salt, 64).toString("hex");
-    return derived === key;
-  } catch {
-    return false;
-  }
-}
+import {
+  createAuthToken,
+  hashPassword,
+  verifyPassword,
+} from "@/services/auth/auth.service";
 
 export async function registerUser(
   data: RegisterUserWithEmailInput,
@@ -58,9 +39,7 @@ export async function registerUser(
       password: hashed,
     });
 
-    const token = jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, {
-      expiresIn: "7d",
-    });
+    const token = createAuthToken({ id: user._id, email: user.email });
 
     const cookieStore = await cookies();
     cookieStore.set({
@@ -103,9 +82,7 @@ export async function loginUser(
       return { success: false, error: { message: "Invalid credentials" } };
     }
 
-    const token = jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, {
-      expiresIn: "7d",
-    });
+    const token = createAuthToken({ id: user._id, email: user.email });
 
     const cookieStore = await cookies();
     cookieStore.set({
@@ -120,7 +97,30 @@ export async function loginUser(
 
     return { success: true, data: { token, user } };
   } catch (error) {
-    console.log(error);
     return { success: false, error: { message: "Could not login" } };
+  }
+}
+
+export async function logoutUser(): Promise<
+  ActionSuccessResponseType<null> | ActionErrorResponseType
+> {
+  try {
+    const cookieStore = await cookies();
+    try {
+      // prefer delete when available
+      cookieStore.delete("token");
+    } catch (e) {
+      cookieStore.set({
+        name: "token",
+        value: "",
+        path: "/",
+        expires: new Date(0),
+      });
+    }
+
+    return { success: true, data: null };
+  } catch (error) {
+    console.log(error);
+    return { success: false, error: { message: "Could not logout" } };
   }
 }
