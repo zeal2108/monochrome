@@ -5,7 +5,7 @@ export const localNoteIdSchema = z.uuid();
 export const localNoteSchema = z.object({
   id: z.uuid(),
   title: z.string().trim().min(3, "Title must be at least 3 characters"),
-  content: z.string().trim().min(1, "Content is required"),
+  content: z.string().refine((value) => value.trim().length > 0, "Content is required"),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

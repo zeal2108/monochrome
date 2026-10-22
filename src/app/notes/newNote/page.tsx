@@ -1,39 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LucideMessageCircleWarning } from "lucide-react";
 import { useCreateLocalNote } from "@/hooks/local-notes/use-local-notes";
-import { authClient } from "@/lib/auth-client";
-// import { createNoteAction } from "@/app/actions/notes";
-
-const noteSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Title is required")
-    .min(3, "Title must be at least 3 characters"),
-  content: z.string().trim().min(1, "Content is required"),
-});
-
-type NoteFormData = z.infer<typeof noteSchema>;
+import { localNoteInputSchema, type LocalNoteInputType } from "@/services/local-notes/local-notes.types";
+import { localNoteErrorMessage } from "@/components/notes/local-note-error";
 
 export default function NewNotePage() {
-  const { data: session, isPending: isSessionPending } =
-    authClient.useSession();
   const {
     createLocalNote,
     isPending: isCreatingLocalNote,
     reset: resetCreateLocalNote,
   } = useCreateLocalNote();
-  const [hasMounted, setHasMounted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -43,8 +28,8 @@ export default function NewNotePage() {
     reset,
     control,
     formState: { errors },
-  } = useForm<NoteFormData>({
-    resolver: zodResolver(noteSchema),
+  } = useForm<LocalNoteInputType>({
+    resolver: zodResolver(localNoteInputSchema),
   });
 
   const contentValue = useWatch({
@@ -54,64 +39,21 @@ export default function NewNotePage() {
   });
 
   const contentLength = contentValue?.length || 0;
-  const isCheckingSession = !hasMounted || isSessionPending;
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const onSubmit = async (data: NoteFormData) => {
-    if (session) {
-      setIsSubmitting(true);
-    }
+  const onSubmit = async (data: LocalNoteInputType) => {
     setSuccessMessage("");
     setErrorMessage("");
 
     try {
-      let message = "Note saved locally in this browser!";
-
-      if (!session) {
-        resetCreateLocalNote();
-        await createLocalNote(data);
-      } else {
-        const response = await fetch("/api/notes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify(data),
-        });
-
-        const result = await response.json().catch(() => null);
-
-        if (!response.ok || !result?.success) {
-          throw new Error(result?.error?.message || "Failed to create note");
-        }
-
-        message = "Note created successfully!";
-      }
-
-      /* Legacy server action flow:
-      const response = await createNoteAction(data);
-
-      if (!response.success) {
-        throw new Error("Failed to create note");
-      }
-      */
-
-      setSuccessMessage(message);
+      resetCreateLocalNote();
+      await createLocalNote(data);
+      setSuccessMessage("Note saved locally in this browser!");
       reset();
 
       setTimeout(() => {
         setSuccessMessage("");
       }, 3000);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "An error occurred",
-      );
-    } finally {
-      if (session) {
-        setIsSubmitting(false);
-      }
+      setErrorMessage(localNoteErrorMessage(error));
     }
   };
 
@@ -138,11 +80,11 @@ export default function NewNotePage() {
           </p>
 
           <h1 className="mt-4 font-display text-5xl font-semibold tracking-tight md:text-7xl">
-            What's on your mind?
+            What&apos;s on your mind?
           </h1>
 
           <p className="mt-4 max-w-lg text-muted-foreground">
-            Write now. Organize later.
+            Write now. This note stays in this browser.
           </p>
         </header>
 
@@ -234,9 +176,7 @@ export default function NewNotePage() {
           <div className="mt-16 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
             <Button
               type="submit"
-              disabled={
-                isSubmitting || isCreatingLocalNote || isCheckingSession
-              }
+              disabled={isCreatingLocalNote}
               className="
                 w-fit
                 
@@ -246,22 +186,15 @@ export default function NewNotePage() {
                 hover:shadow-primary/20
               "
             >
-              {isCheckingSession
-                ? "Checking session..."
-                : isSubmitting || isCreatingLocalNote
-                  ? "Creating..."
-                  : session
-                    ? "Create Note"
-                    : "Save Locally"}
+              {isCreatingLocalNote ? "Saving..." : "Save Locally"}
             </Button>
 
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              {isCheckingSession
-                ? "Determining storage mode"
-                : session
-                  ? "Saved securely to your account"
-                  : "Stored locally in this browser"}
+              Stored locally in this browser
             </span>
+            <Link href="/notes" className="text-sm text-brand-periwinkle underline-offset-4 hover:underline">
+              View local notes
+            </Link>
           </div>
         </form>
       </div>

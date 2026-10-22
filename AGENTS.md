@@ -41,6 +41,6 @@ Store specs in `docs/specs/` using `NNNN-title.md`.
 ## Context files
 
 * [src/app/AGENTS.md](src/app/AGENTS.md): App Router pages, route handlers, server actions, and the auth migration.
-* [src/services/local-notes/AGENTS.md](src/services/local-notes/AGENTS.md): Guest note storage in IndexedDB.
+* [src/services/local-notes/AGENTS.md](src/services/local-notes/AGENTS.md): Browser note storage in IndexedDB.
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

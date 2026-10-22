@@ -11,7 +11,7 @@ This area contains pages, route handlers, and server actions. It serves the note
 | `api/auth/[...all]/route.ts` | Better Auth route handling |
 | `api/notes/route.ts` | Authenticated note creation API |
 | `actions/` | Legacy server actions and their shared response types |
-| `notes/newNote/page.tsx` | Note editor with local storage for guests |
+| `notes/newNote/page.tsx` | Note editor that creates notes in IndexedDB for all users |
 | `auth/login/page.tsx` | Sign in page and email or Google entry points |
 
 ## Conventions
@@ -20,7 +20,7 @@ This area contains pages, route handlers, and server actions. It serves the note
 * Validate new note requests with Zod before calling a service.
 * Get authenticated request sessions with `auth.api.getSession({ headers: req.headers })`.
 * Keep browser state, form hooks, and local storage inside client components.
-* Guest note creation uses the Dexie store in `src/services/local-notes`. Signed in note creation uses `POST /api/notes`.
+* The new note page writes to the Dexie store in `src/services/local-notes` for guests and signed in users.
 
 ## Gotchas
 

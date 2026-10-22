@@ -10,10 +10,6 @@ import {
   listLocalNotes,
   updateLocalNote as updateLocalNoteService,
 } from "@/services/local-notes/local-notes.queries";
-import type {
-  LocalNoteInputType,
-  LocalNoteUpdateType,
-} from "@/services/local-notes/local-notes.types";
 
 type MutationState<TArguments extends readonly unknown[], TResult> = {
   mutate: (...arguments_: TArguments) => Promise<TResult>;
@@ -76,9 +72,7 @@ export function useLocalNote(id: string) {
 }
 
 export function useCreateLocalNote() {
-  const mutation = useLocalNoteMutation(
-    (input: LocalNoteInputType) => createLocalNoteService(input),
-  );
+  const mutation = useLocalNoteMutation(createLocalNoteService);
 
   return {
     createLocalNote: mutation.mutate,
@@ -89,10 +83,7 @@ export function useCreateLocalNote() {
 }
 
 export function useUpdateLocalNote() {
-  const mutation = useLocalNoteMutation(
-    (id: string, input: LocalNoteUpdateType) =>
-      updateLocalNoteService(id, input),
-  );
+  const mutation = useLocalNoteMutation(updateLocalNoteService);
 
   return {
     updateLocalNote: mutation.mutate,
@@ -103,9 +94,7 @@ export function useUpdateLocalNote() {
 }
 
 export function useDeleteLocalNote() {
-  const mutation = useLocalNoteMutation((id: string) =>
-    deleteLocalNoteService(id),
-  );
+  const mutation = useLocalNoteMutation(deleteLocalNoteService);
 
   return {
     deleteLocalNote: mutation.mutate,

@@ -181,10 +181,10 @@ export default function LandingPage({ userId }: { userId: string | null }) {
 
           <nav className="flex items-center gap-3 sm:gap-6" aria-label="Primary navigation">
             <Link
-              href={userId ? `/notes/viewAll/${userId}` : "/auth/login"}
+              href="/notes"
               className="inline-flex min-h-11 items-center font-mono text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:text-xs"
             >
-              {userId ? "Your notes" : "Sign in"}
+              Local notes
             </Link>
             <Link
               href="/notes/newNote"
@@ -228,9 +228,9 @@ export default function LandingPage({ userId }: { userId: string | null }) {
                 {userId ? "New note" : "Start writing"}
               </PrimaryLink>
               <SecondaryLink
-                href={userId ? `/notes/viewAll/${userId}` : "/auth/login"}
+                href="/notes"
               >
-                {userId ? "View your notes" : "Sign in to sync"}
+                View local notes
               </SecondaryLink>
             </div>
 

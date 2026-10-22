@@ -2,7 +2,7 @@
 
 ## Goal
 
-Build a local first Markdown notes experience with Dexie and`dexie-react-hooks`.
+Build a local first Markdown notes experience with Dexie and `dexie-react-hooks`.
 
 ## Decisions made
 
@@ -23,17 +23,25 @@ Build a local first Markdown notes experience with Dexie and`dexie-react-hooks`.
 * [x] Install `dexie` and `dexie-react-hooks`.
 * [x] Create the Dexie database and local note schema.
 * [x] Create local note operations for create, list, read, update, and delete.
-* [ ] Enforce the 50 MiB local data limit.
+* [x] Enforce the 50 MiB local data limit.
 * [x] Replace the editor's current storage behavior with IndexedDB.
-* [ ] Render reactive local note lists with `useLiveQuery`.
+* [x] Render reactive local note lists with `useLiveQuery`.
+* [x] Add local note detail, editing, confirmed deletion, and manual and automatic save with text feedback.
+* [x] Save new notes locally for guests and signed in users, and preserve valid Markdown spacing.
+* [x] Remove the legacy `monochrome:local-notes` value on first local service access.
+* [ ] Verify local create, list, view, edit, delete, save feedback, quota rejection, and legacy storage cleanup in a browser.
 * [ ] Add authenticated selected-note import, batch progress, and failed-only retry feedback.
-* [ ] Test local notes, quota handling, legacy-storage removal, and import behavior.
+* [ ] Test import authentication, duplicate protection, preserved dates, and partial batch retries when cloud work resumes.
 
 ## Next step
 
-The version 1 `LocalNotesStore` now exists in `src/lib/local.db.ts`, with a string `id` primary key and an `updatedAt` index. The client only CRUD service in `src/services/local-notes/local-notes.queries.ts` validates every write, creates browser UUIDs, lists notes newest first, preserves `createdAt` during edits, and handles read and delete operations. Guest note creation in the editor now writes through `createLocalNote` to IndexedDB.
+The version 1 `LocalNotesStore` exists in `src/lib/local.db.ts`, with a string `id` primary key and an `updatedAt` index. The client only CRUD service in `src/services/local-notes/local-notes.queries.ts` validates every write, creates browser UUIDs, lists notes newest first, preserves `createdAt` during edits, and handles read and delete operations. New note creation writes to IndexedDB for both guests and signed in users.
 
-The next step is enforcing the 50 MiB local data limit. Measure the proposed `LocalNote` collection change in UTF 8 bytes before a create or update write. Reject an oversized write before it changes IndexedDB, leaving the editor content intact so the UI can show recovery guidance.
+The `/notes` page renders the local note list with `useLocalNotes`, and it reacts to Dexie writes. The local detail screen uses `useLocalNote`, `useUpdateLocalNote`, and `useDeleteLocalNote` for viewing, saving after an 800 ms edit pause or manually, and confirmed deletion. It compares validated editor snapshots with the queued and saved snapshots to avoid redundant writes and show waiting, saving, and saved text feedback.
+
+Local create and update measure the proposed collection in UTF 8 bytes inside the write transaction. A write above 50 MiB is rejected before IndexedDB changes, and both editors retain the text with recovery guidance. The first local service access also discards the legacy `monochrome:local-notes` value.
+
+Next, verify local create, list, view, edit, delete, quota handling, and legacy storage cleanup in a browser. The Local and Cloud switch and selected import remain later work.
 
 ## Resume prompt
 
