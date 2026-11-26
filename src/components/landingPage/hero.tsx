@@ -1,135 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ChevronDown, Focus, List, Plus, Zap } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight, Focus, List, Plus, Zap } from "lucide-react";
 
+import FeatureCard, { type FeatureCardContent } from "@/components/landingPage/FeatureCard";
+import LandingPrimaryLink from "@/components/landingPage/LandingPrimaryLink";
 import AnimatedBrandLogo from "@/components/shared/AnimatedBrandLogo";
 import EditorialBackdrop from "@/components/shared/EditorialBackdrop";
 
-const features = [
+const features: FeatureCardContent[] = [
   {
     id: "feature-focus",
     icon: Focus,
-    title: "Distraction Free",
-    description:
-      "A calm writing space designed to keep your attention where it belongs.",
-    detail:
-      "Start with a blank page and give each thought room to breathe. The writing space stays quiet so your words remain the center of attention.",
-    graphic: "focus",
+    title: "Write without clutter",
+    description: "A title and a Markdown field keep the writing screen focused.",
+    detail: "Open a blank editor and write in Markdown. The title, content field, and save action stay close to the page.",
+    visual: "focus",
     number: "01",
     offset: "lg:mr-16",
   },
   {
     id: "feature-organize",
     icon: List,
-    title: "Organized Simply",
-    description:
-      "Capture ideas quickly and structure them naturally over time.",
-    detail:
-      "Give a thought a title, save it, and come back when you need it. A simple collection lets your notes grow without asking you to organize everything first.",
-    graphic: "organize",
+    title: "See your local notes",
+    description: "Return to notes saved in this browser from one library.",
+    detail: "Your local notes appear together in a list. Open one to keep writing or start a new note from the same screen.",
+    visual: "library",
     number: "02",
     offset: "lg:mx-8",
   },
   {
     id: "feature-speed",
     icon: Zap,
-    title: "Fast By Nature",
-    description:
-      "Quick note creation and navigation without friction.",
-    detail:
-      "Go from an idea to a new note in one step. When you return, your notes are close at hand, whether you started as a guest or signed in.",
-    graphic: "speed",
+    title: "Start in one step",
+    description: "Open a new note directly from the home page or library.",
+    detail: "Choose New note, write your text, and save it in this browser. You can start without creating an account.",
+    visual: "capture",
     number: "03",
     offset: "lg:ml-16",
   },
 ];
-
-function FeatureDiagram({
-  kind,
-  compact = false,
-}: {
-  kind: string;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`relative w-full overflow-hidden border border-border bg-background/60 ${compact ? "h-24" : "h-36"}`}
-    >
-      <div className="absolute inset-3 border border-dashed border-border/70" />
-
-      {kind === "focus" && (
-        <>
-          <div className="absolute inset-x-1/4 inset-y-5 border border-primary/50" />
-          <div className="absolute inset-x-1/3 inset-y-9 border border-primary" />
-          <div className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 bg-primary" />
-          <div className="absolute top-1/2 right-3 left-3 h-px bg-border/70" />
-          <div className="absolute top-3 bottom-3 left-1/2 w-px bg-border/70" />
-        </>
-      )}
-
-      {kind === "organize" && (
-        <div className="absolute inset-0 flex items-center justify-center gap-3 px-5">
-          {[0, 1, 2].map((index) => (
-            <div
-              key={index}
-              className="flex h-20 min-w-0 flex-1 flex-col gap-2 border border-primary/70 bg-card p-2"
-              style={{ transform: `translateY(${(index - 1) * 12}px)` }}
-            >
-              <div className="h-1 w-1/2 bg-primary" />
-              <div className="h-px w-full bg-border" />
-              <div className="h-px w-3/4 bg-border" />
-              <div className="h-px w-5/6 bg-border" />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {kind === "speed" && (
-        <div className="absolute inset-0 flex flex-col justify-center gap-4 px-8">
-          <div className="h-px w-2/3 bg-border" />
-          <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-primary" />
-            <ArrowRight className="size-6 text-primary" />
-          </div>
-          <div className="ml-8 h-px w-1/2 bg-border" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PrimaryLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) {
-  const cornerClass =
-    "pointer-events-none absolute z-20 h-3 w-3 border-primary transition-all duration-500 group-hover:h-full group-hover:w-full";
-
-  return (
-    <Link
-      href={href}
-      className="group relative inline-flex min-h-16 min-w-56 items-center justify-center overflow-hidden px-8 font-mono text-sm font-semibold uppercase tracking-[0.2em] text-foreground outline-none transition-colors duration-500 hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-    >
-      <span className="absolute inset-0 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out group-hover:scale-x-100" />
-      <span className="relative z-10 flex items-center gap-3">
-        {children}
-        <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
-      </span>
-
-      <span className={`${cornerClass} top-0 left-0 border-t-2 border-l-2`} />
-      <span className={`${cornerClass} top-0 right-0 border-t-2 border-r-2`} />
-      <span className={`${cornerClass} right-0 bottom-0 border-r-2 border-b-2`} />
-      <span className={`${cornerClass} bottom-0 left-0 border-b-2 border-l-2`} />
-    </Link>
-  );
-}
 
 function SecondaryLink({
   href,
@@ -149,22 +61,38 @@ function SecondaryLink({
   );
 }
 
+function NoteEditorPreview() {
+  return (
+    <div aria-hidden="true" className="w-full border border-border bg-card">
+      <div className="flex h-10 items-center justify-between border-b border-border bg-background/80 px-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground sm:h-12 sm:px-5">
+        <span>Notes / New</span>
+        <span className="flex items-center gap-2"><span className="size-1.5 bg-primary" />Local</span>
+      </div>
+      <div className="space-y-3 p-4 sm:space-y-5 sm:p-6">
+        <div>
+          <div className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-foreground">Title</div>
+          <div className="flex h-10 items-center border border-border bg-background px-3 text-xs text-muted-foreground sm:h-11 sm:text-sm">Add a title</div>
+        </div>
+        <div>
+          <div className="mb-2 flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.12em]">
+            <span className="text-foreground">Content</span>
+            <span className="text-muted-foreground">0 chars</span>
+          </div>
+          <div className="h-14 border border-border bg-background p-3 text-xs text-muted-foreground sm:h-36 sm:text-sm">Start writing...</div>
+          <div className="mt-2 text-xs text-muted-foreground">Markdown supported.</div>
+        </div>
+        <div className="hidden items-center justify-between gap-3 border-t border-border pt-4 sm:flex">
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted-foreground sm:text-[0.65rem]">Stored in this browser</span>
+          <span className="shrink-0 bg-primary px-3 py-2 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-primary-foreground sm:px-4 sm:text-[0.65rem]">Save locally</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage({ userId }: { userId: string | null }) {
   const prefersReducedMotion = useReducedMotion();
   const [expandedFeature, setExpandedFeature] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!expandedFeature) return;
-
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(expandedFeature)?.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [expandedFeature, prefersReducedMotion]);
 
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-background text-foreground">
@@ -199,46 +127,43 @@ export default function LandingPage({ userId }: { userId: string | null }) {
           </nav>
         </motion.header>
 
-        <section className="pt-20 pb-24 sm:pt-28 sm:pb-32">
+        <section className="grid min-h-[calc(100svh-6rem)] items-center gap-6 pt-8 pb-8 sm:min-h-[calc(100svh-7rem)] sm:gap-12 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.08, ease: "easeOut" }}
-            className="max-w-5xl pl-5 sm:pl-8"
+            className="min-w-0"
           >
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-primary sm:text-xs">
-              Notes / distilled
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
+              Monochrome/Notes
             </p>
 
-            <h1 className="mt-7 font-heading text-[clamp(2.75rem,8vw,7rem)] leading-[0.86] tracking-[-0.065em] sm:text-[clamp(3.25rem,9vw,7rem)]">
-              <span className="block">CAPTURE</span>{" "}
-              <span className="block">THOUGHTS.</span>{" "}
-              <span className="block text-muted-foreground">BEFORE THEY</span>{" "}
-              <span className="block text-muted-foreground">DISAPPEAR.</span>
+            <h1 className="mt-6 max-w-[13ch] font-heading text-[clamp(2.5rem,8vw,5.5rem)] leading-[0.94] tracking-[-0.055em] sm:mt-8 sm:max-w-[11ch] lg:text-[clamp(3.4rem,5vw,5.5rem)]">
+              CAPTURE THOUGHTS<span className="text-primary">.</span>{" "}
+              <span className="text-muted-foreground">BEFORE THEY DISAPPEAR.</span>
             </h1>
 
-            <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-10 sm:text-lg">
-              A minimal note space for clear thinking, quick capture, and
-              uninterrupted focus—whether you want to stay local or sync your
-              ideas across sessions.
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:mt-8 sm:text-lg">
+              Write Markdown notes in a focused editor. Save them in this browser{userId ? ", or create cloud notes in your account." : " without an account. Sign in to create cloud notes."}
             </p>
 
-            <div className="mt-10 flex flex-col items-start gap-5 sm:mt-12 sm:flex-row sm:items-center sm:gap-8">
-              <PrimaryLink href="/notes/newNote">
+            <div className="mt-7 flex flex-col items-start gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-7">
+              <LandingPrimaryLink href="/notes/newNote">
                 {userId ? "New note" : "Start writing"}
-              </PrimaryLink>
-              <SecondaryLink
-                href="/notes"
-              >
-                View local notes
-              </SecondaryLink>
+              </LandingPrimaryLink>
+              <div className="hidden sm:block">
+                <SecondaryLink href="/notes">View local notes</SecondaryLink>
+              </div>
             </div>
 
-            {!userId && (
-              <p className="mt-5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
-                No account required · Stored locally
-              </p>
-            )}
+          </motion.div>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+            className="min-w-0 border-l border-border/70 pl-3 sm:pl-5 lg:pl-6"
+          >
+            <NoteEditorPreview />
           </motion.div>
         </section>
 
@@ -251,7 +176,7 @@ export default function LandingPage({ userId }: { userId: string | null }) {
                 Monochrome / features
               </p>
               <h2 className="mt-4 max-w-xl font-heading text-3xl tracking-[-0.04em] sm:text-4xl">
-                Everything you need. Nothing in the way.
+                From first line to saved note.
               </h2>
             </div>
             <span aria-hidden="true" className="hidden font-mono text-xs text-muted-foreground sm:block">
@@ -260,98 +185,15 @@ export default function LandingPage({ userId }: { userId: string | null }) {
           </div>
 
           <div className="mt-12 sm:mt-16">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
-              const isExpanded = expandedFeature === feature.id;
-
-              return (
-                <motion.article
-                  key={feature.title}
-                  id={feature.id}
-                  layout={prefersReducedMotion ? false : "position"}
-                  style={{ zIndex: index + 1 }}
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, y: 24 }
-                  }
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    duration: 0.5,
-                    delay: prefersReducedMotion ? 0 : index * 0.08,
-                  }}
-                  whileHover={prefersReducedMotion ? undefined : { y: -8 }}
-                  className={`group relative scroll-mt-8 overflow-hidden border border-border bg-card/70 backdrop-blur-sm ${
-                    index === 0 ? "" : "mt-4 sm:-mt-5"
-                  } ${feature.offset}`}
-                >
-                  <div className="relative">
-                    <div className="grid grid-cols-[44px_1fr_auto] gap-4 p-5 sm:grid-cols-[72px_1fr_auto] sm:gap-8 sm:p-8 lg:grid-cols-[72px_1fr_9rem_auto]">
-                      <div className="flex items-start justify-center pt-1 sm:items-center sm:pt-0">
-                        <Icon aria-hidden="true" className="size-5 text-primary sm:size-6" />
-                      </div>
-
-                      <div>
-                        <h3 id={`${feature.id}-title`} className="font-mono text-sm uppercase tracking-[0.16em] sm:text-lg sm:tracking-[0.2em]">
-                          {feature.title}
-                        </h3>
-                        <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
-                          {feature.description}
-                        </p>
-                        <span aria-hidden="true" className="mt-4 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-primary">
-                          {isExpanded ? "Close details" : "Explore feature"}
-                          <ChevronDown aria-hidden="true" className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`} />
-                        </span>
-                      </div>
-
-                      <div className="hidden self-center lg:block">
-                        <FeatureDiagram kind={feature.graphic} compact />
-                      </div>
-
-                      <div aria-hidden="true" className="font-mono text-xs text-muted-foreground transition-colors duration-300 group-hover:text-primary sm:text-lg">
-                        {feature.number}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      aria-controls={isExpanded ? `${feature.id}-details` : undefined}
-                      aria-label={`${isExpanded ? "Close" : "Open"} details for ${feature.title}`}
-                      onClick={() => setExpandedFeature(isExpanded ? null : feature.id)}
-                      className="absolute inset-0 z-10 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                    />
-                  </div>
-
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        id={`${feature.id}-details`}
-                        role="region"
-                        aria-labelledby={`${feature.id}-title`}
-                        initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={prefersReducedMotion ? { height: 0, opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
-                        transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: "easeOut" }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid gap-8 border-t border-border p-5 sm:p-8 md:grid-cols-[1fr_1fr] md:items-center">
-                          <div>
-                            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
-                              Inside the experience / {feature.number}
-                            </p>
-                            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-                              {feature.detail}
-                            </p>
-                          </div>
-                          <FeatureDiagram kind={feature.graphic} />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="absolute top-0 left-0 h-full w-1 origin-top scale-y-0 bg-primary transition-transform duration-300 group-hover:scale-y-100" />
-                </motion.article>
-              );
-            })}
+            {features.map((feature, index) => (
+              <FeatureCard
+                key={feature.id}
+                feature={feature}
+                index={index}
+                isExpanded={expandedFeature === feature.id}
+                onToggle={() => setExpandedFeature(expandedFeature === feature.id ? null : feature.id)}
+              />
+            ))}
           </div>
         </section>
       </div>

@@ -35,7 +35,7 @@ Build a local first Markdown notes experience with Dexie and `dexie-react-hooks`
 
 ## Next step
 
-The version 1 `LocalNotesStore` exists in `src/lib/local.db.ts`, with a string `id` primary key and an `updatedAt` index. The client only CRUD service in `src/services/local-notes/local-notes.queries.ts` validates every write, creates browser UUIDs, lists notes newest first, preserves `createdAt` during edits, and handles read and delete operations. New note creation writes to IndexedDB for both guests and signed in users.
+The version 1 `LocalNotesStore` exists in `src/lib/local.db.ts`, with a string `id` primary key and an `updatedAt` index. The client only CRUD service in `src/services/local-notes/local.notes.queries.ts` validates every write, creates browser UUIDs, lists notes newest first, preserves `createdAt` during edits, and handles read and delete operations. New note creation writes to IndexedDB for both guests and signed in users.
 
 The `/notes` page renders the local note list with `useLocalNotes`, and it reacts to Dexie writes. The local detail screen uses `useLocalNote`, `useUpdateLocalNote`, and `useDeleteLocalNote` for viewing, saving after an 800 ms edit pause or manually, and confirmed deletion. It compares validated editor snapshots with the queued and saved snapshots to avoid redundant writes and show waiting, saving, and saved text feedback.
 

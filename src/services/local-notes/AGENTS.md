@@ -2,8 +2,8 @@
 
 ## Key files
 
-* `local-notes.types.ts` defines local note data and Zod input rules.
-* `local-notes.queries.ts` provides create, list, get, update, and delete operations for the Dexie store in `src/lib/local.db.ts`.
+* `local.notes.types.ts` defines local note data and Zod input rules.
+* `local.notes.queries.ts` provides create, list, get, update, and delete operations for the Dexie store in `src/lib/local.db.ts`.
 
 ## Conventions
 

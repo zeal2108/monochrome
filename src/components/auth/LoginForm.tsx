@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth.client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,31 +18,28 @@ type FormValues = {
 
 export default function LoginForm() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const { register, handleSubmit, formState } = useForm<FormValues>();
 
   async function signInWithGoogle() {
-    setError(null);
     setIsGoogleSubmitting(true);
 
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/notes",
+        callbackURL: "/notes/cloud",
       });
 
       if (result.error) {
         throw new Error(result.error.message || "Google sign-in failed");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed");
+      toast.error("Google sign in failed", { description: err instanceof Error ? err.message : "Google sign-in failed" });
       setIsGoogleSubmitting(false);
     }
   }
 
   async function onSubmit(data: FormValues) {
-    setError(null);
     try {
       const result = await authClient.signIn.email({
         email: data.email,
@@ -53,7 +51,8 @@ export default function LoginForm() {
         throw new Error(result.error.message || "Login failed");
       }
 
-      router.push("/notes");
+      toast.success("Signed in successfully");
+      router.push("/notes/cloud");
 
       /*
       const res = await fetch("/api/auth/login", {
@@ -70,7 +69,7 @@ export default function LoginForm() {
       router.push("/notes");
       */
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error("Sign in failed", { description: err instanceof Error ? err.message : "An error occurred" });
     }
   }
 
@@ -134,15 +133,6 @@ export default function LoginForm() {
           className="mt-2 h-12"
         />
         </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="border-l-2 border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            {error}
-          </div>
-        )}
 
         <Button
           type="submit"

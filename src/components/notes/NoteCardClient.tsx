@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { FetchedNote } from "@/services/notes/note.types";
+import type { CloudNote } from "@/services/notes/note.types";
 import {
   Card,
   CardHeader,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 
 type Props = {
-  note: FetchedNote & { createdAt?: string };
+  note: CloudNote;
 };
 
 export default function NoteCardClient({ note }: Props) {

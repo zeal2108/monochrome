@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant tactile (&:where([data-ui="tactile"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -57,6 +58,19 @@
   --color-brand-taupe: var(--taupe);
 
   --color-paper: var(--paper);
+
+  --color-ui-canvas: var(--ui-canvas);
+  --color-ui-navigation: var(--ui-navigation);
+  --color-ui-panel: var(--ui-panel);
+  --color-ui-raised: var(--ui-raised);
+  --color-ui-inset: var(--ui-inset);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-muted: var(--ui-text-muted);
+  --color-ui-line: var(--ui-line);
+  --color-ui-control-line: var(--ui-control-line);
+  --color-ui-action: var(--ui-action);
+  --color-ui-focus: var(--ui-focus);
+  --color-ui-error: var(--ui-error);
 }
 
 :root {
@@ -198,5 +212,40 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Opt-in visual contract for refreshed app screens. The landing page stays on
+   the existing global theme until its own scoped work is ready. */
+[data-ui="tactile"] {
+  --ui-canvas: oklch(0.16 0.015 270);
+  --ui-navigation: oklch(0.14 0.015 270);
+  --ui-panel: oklch(0.20 0.018 270);
+  --ui-raised: oklch(0.22 0.018 270);
+  --ui-inset: oklch(0.18 0.015 270);
+  --ui-text: oklch(0.96 0.01 270);
+  --ui-text-muted: oklch(0.72 0.015 270);
+  --ui-line: oklch(0.30 0.015 270);
+  --ui-control-line: oklch(0.55 0.015 270);
+  --ui-action: oklch(0.77 0.12 275);
+  --ui-focus: oklch(0.80 0.10 275);
+  --ui-error: oklch(0.68 0.18 25);
+  --ui-motion: 160ms ease-out;
+
+  background: var(--ui-canvas);
+  color: var(--ui-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="tactile"] *,
+  [data-ui="tactile"] *::before,
+  [data-ui="tactile"] *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    transform: none !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,6 +1,6 @@
 # Cloud notes CRUD through API routes
 
-**Status**: Proposed
+**Status**: In Progress
 **Date**: 2026-10-22
 
 ## Summary

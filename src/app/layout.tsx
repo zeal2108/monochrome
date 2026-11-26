@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { AppToaster } from "@/components/ui/sonner";
 
 const spaceGroteskHeading = Space_Grotesk({
   subsets: ["latin"],
@@ -50,7 +51,7 @@ export default function RootLayout({
         geistMono.variable,
       )}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">{children}<AppToaster /></body>
     </html>
   );
 }

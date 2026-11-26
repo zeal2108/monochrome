@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth.client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -16,11 +16,9 @@ type FormValues = {
 
 export default function RegisterForm() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState } = useForm<FormValues>();
 
   async function onSubmit(data: FormValues) {
-    setError(null);
     try {
       const result = await authClient.signUp.email({
         name: data.username,
@@ -32,7 +30,8 @@ export default function RegisterForm() {
         throw new Error(result.error.message || "Registration failed");
       }
 
-      router.push("/notes");
+      toast.success("Account created");
+      router.push("/notes/cloud");
 
       /*
       const res = await fetch("/api/auth/register", {
@@ -48,8 +47,8 @@ export default function RegisterForm() {
 
       router.push("/notes");
       */
-    } catch (err: any) {
-      setError(err?.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error("Account could not be created", { description: err instanceof Error ? err.message : "An error occurred" });
     }
   }
 
@@ -80,8 +79,6 @@ export default function RegisterForm() {
           placeholder="Choose a password"
         />
       </div>
-
-      {error && <div className="text-destructive">{error}</div>}
 
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={formState.isSubmitting}>

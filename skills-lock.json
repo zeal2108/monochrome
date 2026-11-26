@@ -25,6 +25,12 @@
       "skillPath": "skills/debug/SKILL.md",
       "computedHash": "fa8f950ff8f78b45b5f665d889bc0df9f93b9784deca6dfc588ab08e23152f0e"
     },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "974e1bb8cf7c78d3a63f1456d54a97119c03e7ab8bf374e04ade800892326ec7"
+    },
     "develop": {
       "source": "JavaScript-Mastery-Pro/skills",
       "sourceType": "github",

@@ -1,7 +1,7 @@
 "use client";
 
 import Dexie, { type Table } from "dexie";
-import type { LocalNoteType } from "@/services/local-notes/local-notes.types";
+import type { LocalNoteType } from "@/services/local-notes/local.notes.types";
 
 class LocalNotesStore extends Dexie {
   localNotes!: Table<LocalNoteType, string>;

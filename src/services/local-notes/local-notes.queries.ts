@@ -7,7 +7,7 @@ import {
   localNoteUpdateSchema,
   type LocalNoteType,
   type LocalNoteUpdateType,
-} from "./local-notes.types";
+} from "./local.notes.types";
 
 export const LOCAL_NOTES_LIMIT_BYTES = 50 * 1024 * 1024;
 let legacyStorageChecked = false;
